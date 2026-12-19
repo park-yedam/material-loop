@@ -56,23 +56,60 @@ function compute() {
   return { list, counts, all: base };
 }
 
+// 지도 바탕: 회색조 지도 타일 (© OpenStreetMap contributors). 타일 좌표를 우리 화면 좌표로 환산해 배치
+const tx = (lng, z) => (lng + 180) / 360 * 2 ** z;
+const ty = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z; };
+const lngOf = (x, z) => x / 2 ** z * 360 - 180;
+const latOf = (y, z) => 180 / Math.PI * Math.atan(Math.sinh(Math.PI - 2 * Math.PI * y / 2 ** z));
+function tilesSvg(z) {
+  let s = '';
+  for (let x = Math.floor(tx(MAP.lng0, z)); x <= Math.floor(tx(MAP.lng1, z)); x++) {
+    for (let y = Math.floor(ty(MAP.lat1, z)); y <= Math.floor(ty(MAP.lat0, z)); y++) {
+      const x0 = px(lngOf(x, z)), x1 = px(lngOf(x + 1, z)), y0 = py(latOf(y, z)), y1 = py(latOf(y + 1, z));
+      s += `<image href="https://tile.openstreetmap.org/${z}/${x}/${y}.png" x="${x0 - .4}" y="${y0 - .4}" width="${x1 - x0 + .8}" height="${y1 - y0 + .8}" preserveAspectRatio="none"/>`;
+    }
+  }
+  return s;
+}
+// 라임색 불규칙 다각형 (내 현장·강조 노드용). r은 대략적인 반지름
+const blob = (cx, cy, r, k) => {
+  const p = [[-1, -.55], [-.25, -1], [.9, -.8], [1, .25], [.3, 1], [-.8, .7]];
+  return p.map(([a, b]) => `${(cx + a * r * (1 + (k % 3) * .06)).toFixed(1)},${(cy + b * r).toFixed(1)}`).join(' ');
+};
+
 function drawMap(list) {
   const me = SITES[state.site];
-  let s = '';
-  for (let i = 0; i <= 620; i += 100) s += `<line x1="${i}" y1="0" x2="${i}" y2="666" class="m-grid"/>`;
-  for (let j = 0; j <= 666; j += 100) s += `<line x1="0" y1="${j}" x2="620" y2="${j}" class="m-grid"/>`;
+  const mx = px(me.lng), my = py(me.lat);
+  const z = state.view === 'map' ? 12 : 11;
+  let s = `<g class="m-tiles">${tilesSvg(z)}</g>`;
   PLACES.forEach(p => s += `<text x="${px(p.lng)}" y="${py(p.lat)}" class="m-place">${p.n}</text>`);
-  [15, 30].forEach(r => s += `<circle cx="${px(me.lng)}" cy="${py(me.lat)}" r="${r * MAP.pxPerKm}" class="m-ring${r === state.radius ? ' on' : ''}"/>`);
-  list.forEach(it => {
-    s += `<g class="pin g-${it.grade}${it.id === sel ? ' sel' : ''}" data-id="${it.id}" tabindex="0" role="button" aria-label="${it.name}, ${it.grade}등급, ${it.zone}">
-      <circle cx="${px(it.lng)}" cy="${py(it.lat)}" r="11"/><text x="${px(it.lng)}" y="${py(it.lat) + 4}">${it.grade}</text></g>`;
+  // 동심원: 5km·15km·30km
+  [5, 15, 30].forEach(r => s += `<circle cx="${mx}" cy="${my}" r="${r * MAP.pxPerKm}" class="m-ring${r === state.radius ? ' on' : ''}"/>`);
+  // 합짐 연결선: 각 자재를 6km 이내 가장 가까운 자재와 연결
+  const done = new Set();
+  list.forEach(a => {
+    let best = null, bd = 6;
+    list.forEach(b => { if (b.id === a.id) return; const d = distKm(a.lat, a.lng, b.lat, b.lng); if (d < bd) { bd = d; best = b; } });
+    const key = best && [a.id, best.id].sort().join('-');
+    if (best && !done.has(key)) { done.add(key); s += `<line x1="${px(a.lng)}" y1="${py(a.lat)}" x2="${px(best.lng)}" y2="${py(best.lat)}" class="m-link"/>`; }
   });
-  s += `<g><rect x="${px(me.lng) - 9}" y="${py(me.lat) - 9}" width="18" height="18" rx="4" class="m-me"/>
-    <text x="${px(me.lng)}" y="${py(me.lat) + 26}" class="m-mename">내 현장</text></g>`;
+  // 내 현장 → 자재 강조선 (마우스를 올리거나 선택한 자재만 보임)
+  list.forEach(it => s += `<line x1="${mx}" y1="${my}" x2="${px(it.lng)}" y2="${py(it.lat)}" class="m-to${it.id === sel ? ' on' : ''}" data-to="${it.id}"/>`);
+  // 자재 핀: 검정 별표, 올리거나 선택하면 라임 면이 뜸
+  list.forEach(it => {
+    const x = px(it.lng), y = py(it.lat);
+    s += `<g class="pin g-${it.grade}${it.id === sel ? ' sel' : ''}" data-id="${it.id}" tabindex="0" role="button" aria-label="${it.name}, ${it.grade}등급, ${it.zone}">
+      <polygon class="m-blob" points="${blob(x, y + 2, 19, it.id)}"/><circle class="m-hit" cx="${x}" cy="${y}" r="17"/>
+      <text class="m-star" x="${x}" y="${y + 11}">*</text><text class="m-g" x="${x + 11}" y="${y - 3}">${it.grade}</text></g>`;
+  });
+  s += `<g class="m-me"><polygon points="${blob(mx, my, 30, 1)}"/><text class="m-star lg" x="${mx}" y="${my + 20}">*</text>
+    <text x="${mx}" y="${my + 50}" class="m-mename">내 현장</text></g>`;
   $('#map').innerHTML = s;
   document.querySelectorAll('.pin').forEach(p => {
     p.addEventListener('click', () => openDrawer(+p.dataset.id, p));
     p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(+p.dataset.id, p); } });
+    p.addEventListener('mouseenter', () => markPin(p.dataset.id, true));
+    p.addEventListener('mouseleave', () => markPin(p.dataset.id, false));
   });
 }
 
@@ -120,6 +157,8 @@ function render() {
 function markPin(id, on) {
   const p = document.querySelector(`.pin[data-id="${id}"]`);
   if (p) p.classList.toggle('hot', on);
+  const l = document.querySelector(`.m-to[data-to="${id}"]`);
+  if (l) l.classList.toggle('hot', on);
 }
 
 // ----- 상세 서랍 -----
@@ -157,6 +196,7 @@ function openDrawer(id, opener) {
   $('#pbody').innerHTML = drawerHtml(it);
   $('#porder').addEventListener('click', toast);
   document.querySelectorAll('.pin').forEach(p => p.classList.toggle('sel', +p.dataset.id === id));
+  document.querySelectorAll('.m-to').forEach(l => l.classList.toggle('on', +l.dataset.to === id));
   document.body.classList.add('pd-open');
   drawer.inert = false;
   pclose.focus();
@@ -167,6 +207,7 @@ function closeDrawer() {
   drawer.inert = true;
   sel = null;
   document.querySelectorAll('.pin.sel').forEach(p => p.classList.remove('sel'));
+  document.querySelectorAll('.m-to.on').forEach(l => l.classList.remove('on'));
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
 }
 pclose.addEventListener('click', closeDrawer);
