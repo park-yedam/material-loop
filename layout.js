@@ -1,5 +1,6 @@
 // 모든 페이지 공통: 상단 바 + 마키 띠 + 슬라이드 메뉴
 (function () {
+  document.documentElement.classList.add('js');
   const PAGES = [
     ['index.html', '소개', '서비스 한눈에 보기'],
     ['feed.html', '자재 찾기', '반경 내 남는 자재를 도착 총액으로 비교'],
