@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자재 등록 — 자재순환(가칭)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="index.html"><i></i>자재순환</a>
+    <button class="menu-btn" type="button">메뉴</button>
+    <nav class="nav">
+      <a href="index.html">소개</a>
+      <a href="feed.html">자재 찾기</a>
+      <a href="register.html" class="active">자재 등록</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap feed-page">
+  <div class="feed-head">
+    <span class="sec-label">REGISTER / 30초 등록</span>
+    <h1>자재 등록</h1>
+    <p class="sec-desc">현장에서 휴대폰으로 사진 3컷과 규격 선택만 하면 끝납니다.</p>
+  </div>
+
+  <div id="tabs" class="cats tabs">
+    <button type="button" data-mode="now" class="on">지금 남은 자재</button>
+    <button type="button" data-mode="soon">예정 잉여 (곧 남을 자재)</button>
+    <button type="button" data-mode="want">구해요 (급히 필요)</button>
+  </div>
+  <p id="mode-desc" class="mode-desc"></p>
+
+  <div class="reg-body">
+    <form id="form" class="reg-form" novalidate>
+
+      <fieldset>
+        <legend>1. 어떤 자재인가요</legend>
+        <div class="row">
+          <label>품목
+            <select id="cat"></select></label>
+          <label>규격
+            <select id="spec"></select></label>
+        </div>
+        <div class="row">
+          <label data-modes="now soon">제조사 (선택)
+            <input id="manu" type="text" placeholder="예: 제조사명"></label>
+          <label><span id="qtyLabel">수량</span>
+            <span class="with-unit"><input id="qty" type="number" min="0" step="any" inputmode="decimal"><em id="unit">본</em></span></label>
+        </div>
+        <div id="lenBox" class="len-box" hidden>
+          <b>잔량 추정기</b> <small>길이로 파는 자재는 구매자가 오차를 알 수 있게 추정값으로 표시됩니다.</small>
+          <div class="row">
+            <label>드럼 전체 길이(m)<input id="totalLen" type="number" min="0" inputmode="decimal" placeholder="예: 200"></label>
+            <label>남은 비율(%)<input id="remainPct" type="number" min="0" max="100" inputmode="decimal" placeholder="예: 60"></label>
+          </div>
+          <p id="lenOut" class="len-out"></p>
+        </div>
+      </fieldset>
+
+      <fieldset data-modes="now">
+        <legend>2. 상태 등급</legend>
+        <div class="grade-pick">
+          <label><input type="radio" name="grade" value="A"><span><b>A 미개봉</b>포장·라벨 그대로<small>신품가의 70% 제안</small></span></label>
+          <label><input type="radio" name="grade" value="B"><span><b>B 잔재·절단</b>개봉했거나 일부 사용<small>신품가의 50% 제안</small></span></label>
+          <label><input type="radio" name="grade" value="C"><span><b>C 사용감</b>재사용 가설재 등<small>신품가의 30% 제안</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset data-modes="now">
+        <legend>3. 사진 3컷 <small>(모바일에서는 바로 카메라가 켜집니다)</small></legend>
+        <div class="shots">
+          <label class="shot"><input id="p1" type="file" accept="image/*" capture="environment"><span>① 전체 샷</span></label>
+          <label class="shot"><input id="p2" type="file" accept="image/*" capture="environment"><span>② 규격 라벨·단면</span></label>
+          <label class="shot"><input id="p3" type="file" accept="image/*" capture="environment"><span>③ 파손·오염 부위</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset data-modes="soon">
+        <legend>2. 언제 남을 예정인가요</legend>
+        <div class="row">
+          <label>예상 발생일<input id="soonDate" type="date"></label>
+          <label>관련 공정<input id="process" type="text" placeholder="예: 3층 슬래브 거푸집 해체"></label>
+        </div>
+        <p class="hint">공정표 기준으로 미리 올려 두면 구매 현장이 먼저 예약할 수 있습니다.</p>
+      </fieldset>
+
+      <fieldset data-modes="want">
+        <legend>2. 언제까지, 어느 가격으로 필요한가요</legend>
+        <div class="row">
+          <label>필요일<input id="needDate" type="date"></label>
+          <label>도착 기준 최대 예산(원, 선택)<input id="budget" type="number" min="0" inputmode="numeric" placeholder="예: 300000"></label>
+        </div>
+        <label class="check"><input id="urgent" type="checkbox"> 긴급 (24시간 이내 필요)</label>
+      </fieldset>
+
+      <fieldset data-modes="now soon">
+        <legend><span class="n-own">4</span>. 반출 가능 여부 · 서류</legend>
+        <label class="check"><input id="own" type="checkbox"> 우리 회사가 처분할 수 있는 자재입니다 (관급·발주처 지급자재 아님) <em class="req">필수</em></label>
+        <div class="row">
+          <label>성적서·시험서류
+            <select id="cert"><option value="none">없음</option><option value="maker">제조사 성적서 있음</option><option value="ks">KS 성적서 있음</option></select></label>
+          <label>제조일(선택)<input id="mfg" type="date"></label>
+        </div>
+        <label id="kcRow" class="check" hidden><input id="kc" type="checkbox"> 안전인증(KC) 표시·상태를 확인했습니다</label>
+      </fieldset>
+
+      <fieldset data-modes="now soon">
+        <legend><span class="n-price">5</span>. 가격</legend>
+        <div class="row">
+          <label>신품 단가(원)<input id="newPrice" type="number" min="0" inputmode="numeric"></label>
+          <label>제안 단가(원) <small id="priceHint"></small><input id="price" type="number" min="0" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+
+      <fieldset data-modes="now soon">
+        <legend><span class="n-vis">6</span>. 공개 설정</legend>
+        <label class="check"><input id="internal" type="checkbox" checked> 처음 48시간은 우리 회사·협력사 현장에만 노출 (이후 반경 30km 공개)</label>
+        <label class="check"><input id="hideLoc" type="checkbox" checked> 정확한 위치 대신 권역만 표시 (현장명 비공개)</label>
+      </fieldset>
+
+      <fieldset data-modes="want">
+        <legend>3. 공개 설정</legend>
+        <label class="check"><input id="hideLoc2" type="checkbox" checked> 현장명 비공개 (권역만 표시)</label>
+      </fieldset>
+
+      <ul id="errors" class="errors" hidden></ul>
+      <button class="btn" type="submit" id="submitBtn">등록하기</button>
+    </form>
+
+    <aside id="sumBox" class="sum-box">
+      <h3>예상 금액 비교</h3>
+      <label class="rate">폐기물 처리비 단가(원/톤, 예시값)
+        <input id="rate" type="number" min="0" value="130000" inputmode="numeric"></label>
+      <table>
+        <tr><td>예상 중량</td><td id="sWeight">-</td></tr>
+        <tr><td>판매 대금(제안가)</td><td id="sSale">-</td></tr>
+        <tr><td>폐기 시 처리비</td><td id="sDisp">-</td></tr>
+        <tr class="sum"><td>판매 시 총 이득</td><td id="sGain">-</td></tr>
+      </table>
+      <p class="hint">총 이득 = 판매 대금 + 아낀 폐기 처리비. 처리비 단가는 현장 계약값으로 바꿔 입력하세요.</p>
+      <p id="sBuyer" class="hint"></p>
+    </aside>
+  </div>
+
+  <section id="done" class="done" hidden>
+    <h2>등록이 완료되었습니다 (시연)</h2>
+    <p class="sec-desc" id="doneText"></p>
+    <div id="doneCard" class="item"></div>
+    <button class="btn" type="button" id="again">새로 등록하기</button>
+    <a class="btn ghost-dark" href="feed.html">자재 찾기로 이동</a>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">자재순환(가칭) · 화면 시연용 초안입니다. 입력한 내용은 저장·전송되지 않으며 가격·처리비·중량은 모두 예시 기준입니다.</div>
+</footer>
+
+<script src="register.js"></script>
+</body>
+</html>
