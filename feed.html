@@ -55,9 +55,13 @@
     <h2 class="sr">자재 목록</h2>
     <div id="feed" class="feed"></div>
     <aside class="mapbox">
-      <svg id="map" viewBox="0 0 620 666" role="group" aria-label="권역 지도. 핀을 선택하면 해당 자재의 상세가 열립니다"></svg>
+      <div class="mapwrap">
+        <svg id="map" viewBox="0 0 620 666" role="group" aria-label="권역 지도. 핀을 선택하면 해당 자재의 상세가 열립니다"></svg>
+        <div class="zoom"><button type="button" id="zin" aria-label="지도 확대">+</button><button type="button" id="zout" aria-label="지도 축소">−</button><button type="button" id="zrst" aria-label="지도 처음 위치로">↺</button></div>
+        <div class="map-tip" id="tip" role="tooltip" hidden></div>
+      </div>
       <div class="map-legend"><span><b>*</b> 자재 (A·B·C 등급)</span><span><i class="ln"></i> 합짐 연결 (6km 이내)</span><span><i class="me"></i> 내 현장</span><span><i class="rg"></i> 5·15·30km</span></div>
-      <p class="map-note">시연용 지도입니다. 핀 위치는 권역 중심 기준이며, 정확한 위치는 주문 확정 후 공개됩니다. 지도 © OpenStreetMap contributors</p>
+      <p class="map-note">마우스 휠로 확대·축소, 끌어서 이동합니다. 별표에 올리면 자재 정보가 보입니다. 시연용 지도이며 핀 위치는 권역 중심 기준이며, 정확한 위치는 주문 확정 후 공개됩니다. 지도 © OpenStreetMap contributors</p>
     </aside>
   </div>
 

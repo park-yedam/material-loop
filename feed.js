@@ -61,28 +61,109 @@ const tx = (lng, z) => (lng + 180) / 360 * 2 ** z;
 const ty = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z; };
 const lngOf = (x, z) => x / 2 ** z * 360 - 180;
 const latOf = (y, z) => 180 / Math.PI * Math.atan(Math.sinh(Math.PI - 2 * Math.PI * y / 2 ** z));
-function tilesSvg(z) {
+// b: 그릴 범위(경위도). 생략하면 지도 전체
+function tilesSvg(z, b = MAP) {
   let s = '';
-  for (let x = Math.floor(tx(MAP.lng0, z)); x <= Math.floor(tx(MAP.lng1, z)); x++) {
-    for (let y = Math.floor(ty(MAP.lat1, z)); y <= Math.floor(ty(MAP.lat0, z)); y++) {
+  for (let x = Math.floor(tx(b.lng0, z)); x <= Math.floor(tx(b.lng1, z)); x++) {
+    for (let y = Math.floor(ty(b.lat1, z)); y <= Math.floor(ty(b.lat0, z)); y++) {
       const x0 = px(lngOf(x, z)), x1 = px(lngOf(x + 1, z)), y0 = py(latOf(y, z)), y1 = py(latOf(y + 1, z));
       s += `<image href="https://tile.openstreetmap.org/${z}/${x}/${y}.png" x="${x0 - .4}" y="${y0 - .4}" width="${x1 - x0 + .8}" height="${y1 - y0 + .8}" preserveAspectRatio="none"/>`;
     }
   }
   return s;
 }
-// 라임색 불규칙 다각형 (내 현장·강조 노드용). r은 대략적인 반지름
+// 강조색 불규칙 다각형 (내 현장·강조 노드용). r은 대략적인 반지름
 const blob = (cx, cy, r, k) => {
   const p = [[-1, -.55], [-.25, -1], [.9, -.8], [1, .25], [.3, 1], [-.8, .7]];
   return p.map(([a, b]) => `${(cx + a * r * (1 + (k % 3) * .06)).toFixed(1)},${(cy + b * r).toFixed(1)}`).join(' ');
 };
 
+// ----- 지도 확대·이동 -----
+const view = { k: 1, x: 0, y: 0 };
+let mapItems = new Map();
+let tileTimer = null, dragged = false;
+const mapSvg = $('#map'), tip = $('#tip');
+
+function applyView() {
+  const w = MAP.w / view.k, h = MAP.h / view.k;
+  view.x = Math.min(Math.max(view.x, 0), MAP.w - w);
+  view.y = Math.min(Math.max(view.y, 0), MAP.h - h);
+  mapSvg.setAttribute('viewBox', `${view.x.toFixed(1)} ${view.y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  // 핀·라벨은 확대해도 같은 크기로 보이게 역배율 적용
+  mapSvg.querySelectorAll('[data-at]').forEach(el => {
+    const [x, y] = el.dataset.at.split(',');
+    el.setAttribute('transform', `translate(${x} ${y}) scale(${(1 / view.k).toFixed(3)})`);
+  });
+  $('#zin').disabled = view.k >= 12; $('#zout').disabled = view.k <= 1; $('#zrst').disabled = view.k === 1;
+  clearTimeout(tileTimer); tileTimer = setTimeout(drawDetailTiles, 150);
+}
+// 확대하면 보이는 영역만 더 자세한 타일로 덧그림
+function drawDetailTiles() {
+  const g = $('#tdet'); if (!g) return;
+  if (view.k < 1.5) { g.innerHTML = ''; return; }
+  const z = Math.min(15, 11 + Math.ceil(Math.log2(view.k)));
+  const w = MAP.w / view.k, h = MAP.h / view.k;
+  const lngAt = (x) => MAP.lng0 + x / MAP.w * (MAP.lng1 - MAP.lng0);
+  const latAt = (y) => MAP.lat1 - y / MAP.h * (MAP.lat1 - MAP.lat0);
+  g.innerHTML = tilesSvg(z, { lng0: lngAt(view.x), lng1: lngAt(view.x + w), lat1: latAt(view.y), lat0: latAt(view.y + h) });
+}
+function toSvg(cx, cy) {
+  const p = mapSvg.createSVGPoint(); p.x = cx; p.y = cy;
+  return p.matrixTransform(mapSvg.getScreenCTM().inverse());
+}
+function zoomAt(cx, cy, f) {
+  const nk = Math.min(12, Math.max(1, view.k * f));
+  if (nk === view.k) return;
+  const p = toSvg(cx, cy);
+  view.x = p.x - (p.x - view.x) * view.k / nk;
+  view.y = p.y - (p.y - view.y) * view.k / nk;
+  view.k = nk; hideTip(); applyView();
+}
+const centerZoom = (f) => { const r = mapSvg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f); };
+mapSvg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.3 : 1 / 1.3); }, { passive: false });
+$('#zin').addEventListener('click', () => centerZoom(1.6));
+$('#zout').addEventListener('click', () => centerZoom(1 / 1.6));
+$('#zrst').addEventListener('click', () => { view.k = 1; view.x = 0; view.y = 0; applyView(); });
+mapSvg.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || view.k === 1) return;
+  const sx = e.clientX, sy = e.clientY, vx = view.x, vy = view.y;
+  const unit = (MAP.w / view.k) / mapSvg.clientWidth;
+  dragged = false;
+  const move = ev => {
+    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (!dragged && Math.hypot(dx, dy) < 5) return;
+    dragged = true; hideTip(); mapSvg.classList.add('drag');
+    view.x = vx - dx * unit; view.y = vy - dy * unit; applyView();
+  };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); mapSvg.classList.remove('drag'); setTimeout(() => { dragged = false; }); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+});
+mapSvg.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+// ----- 자재 안내창 (마우스를 올리거나 키보드로 핀에 이동하면 표시) -----
+function tipHtml(it) {
+  return `<b>${it.name}</b>${it.cat} · ${it.spec}<br>${it.qty.toLocaleString()}${it.unit} · ${it.zone}<br>
+    <span class="tg">${it.grade} ${GRADE[it.grade]}</span>${it.mates > 0 ? '<span class="tg">합짐 가능</span>' : ''}${it.internalHours > 0 ? '<span class="tg">사내 우선</span>' : ''}
+    <span class="tp">${won(it.total)} <small style="font-weight:500">도착 총액 · ${it.km.toFixed(1)}km</small></span>`;
+}
+function showTip(it, cx, cy) {
+  tip.innerHTML = tipHtml(it); tip.hidden = false; placeTip(cx, cy);
+}
+function placeTip(cx, cy) {
+  const r = tip.parentElement.getBoundingClientRect();
+  let x = cx - r.left + 14, y = cy - r.top + 14;
+  if (x + tip.offsetWidth > r.width - 6) x = cx - r.left - tip.offsetWidth - 14;
+  if (y + tip.offsetHeight > r.height - 6) y = cy - r.top - tip.offsetHeight - 14;
+  tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+}
+function hideTip() { tip.hidden = true; }
+
 function drawMap(list) {
   const me = SITES[state.site];
   const mx = px(me.lng), my = py(me.lat);
-  const z = state.view === 'map' ? 12 : 11;
-  let s = `<g class="m-tiles">${tilesSvg(z)}</g>`;
-  PLACES.forEach(p => s += `<text x="${px(p.lng)}" y="${py(p.lat)}" class="m-place">${p.n}</text>`);
+  mapItems = new Map(list.map(it => [it.id, it]));
+  let s = `<g class="m-tiles"><g>${tilesSvg(11)}</g><g id="tdet"></g></g>`;
+  PLACES.forEach(p => s += `<text data-at="${px(p.lng).toFixed(1)},${py(p.lat).toFixed(1)}" class="m-place">${p.n}</text>`);
   // 동심원: 5km·15km·30km
   [5, 15, 30].forEach(r => s += `<circle cx="${mx}" cy="${my}" r="${r * MAP.pxPerKm}" class="m-ring${r === state.radius ? ' on' : ''}"/>`);
   // 합짐 연결선: 각 자재를 6km 이내 가장 가까운 자재와 연결
@@ -95,22 +176,27 @@ function drawMap(list) {
   });
   // 내 현장 → 자재 강조선 (마우스를 올리거나 선택한 자재만 보임)
   list.forEach(it => s += `<line x1="${mx}" y1="${my}" x2="${px(it.lng)}" y2="${py(it.lat)}" class="m-to${it.id === sel ? ' on' : ''}" data-to="${it.id}"/>`);
-  // 자재 핀: 검정 별표, 올리거나 선택하면 라임 면이 뜸
+  // 자재 핀: 검정 별표, 올리거나 선택하면 강조색 면이 뜸
   list.forEach(it => {
-    const x = px(it.lng), y = py(it.lat);
-    s += `<g class="pin g-${it.grade}${it.id === sel ? ' sel' : ''}" data-id="${it.id}" tabindex="0" role="button" aria-label="${it.name}, ${it.grade}등급, ${it.zone}">
-      <polygon class="m-blob" points="${blob(x, y + 2, 19, it.id)}"/><circle class="m-hit" cx="${x}" cy="${y}" r="17"/>
-      <text class="m-star" x="${x}" y="${y + 11}">*</text><text class="m-g" x="${x + 11}" y="${y - 3}">${it.grade}</text></g>`;
+    s += `<g class="pin g-${it.grade}${it.id === sel ? ' sel' : ''}" data-id="${it.id}" data-at="${px(it.lng).toFixed(1)},${py(it.lat).toFixed(1)}" tabindex="0" role="button" aria-label="${it.name}, ${it.grade}등급, ${it.zone}">
+      <polygon class="m-blob" points="${blob(0, 2, 19, it.id)}"/><circle class="m-hit" cx="0" cy="0" r="17"/>
+      <text class="m-star" x="0" y="11">*</text><text class="m-g" x="11" y="-3">${it.grade}</text></g>`;
   });
-  s += `<g class="m-me"><polygon points="${blob(mx, my, 30, 1)}"/><text class="m-star lg" x="${mx}" y="${my + 20}">*</text>
-    <text x="${mx}" y="${my + 50}" class="m-mename">내 현장</text></g>`;
-  $('#map').innerHTML = s;
+  s += `<g class="m-me" data-at="${mx.toFixed(1)},${my.toFixed(1)}"><polygon points="${blob(0, 0, 30, 1)}"/><text class="m-star lg" x="0" y="20">*</text>
+    <text x="0" y="50" class="m-mename">내 현장</text></g>`;
+  mapSvg.innerHTML = s;
+  hideTip();
   document.querySelectorAll('.pin').forEach(p => {
+    const it = mapItems.get(+p.dataset.id);
     p.addEventListener('click', () => openDrawer(+p.dataset.id, p));
     p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(+p.dataset.id, p); } });
-    p.addEventListener('mouseenter', () => markPin(p.dataset.id, true));
-    p.addEventListener('mouseleave', () => markPin(p.dataset.id, false));
+    p.addEventListener('mouseenter', e => { markPin(p.dataset.id, true); if (!dragged) showTip(it, e.clientX, e.clientY); });
+    p.addEventListener('mousemove', e => { if (!tip.hidden) placeTip(e.clientX, e.clientY); });
+    p.addEventListener('mouseleave', () => { markPin(p.dataset.id, false); hideTip(); });
+    p.addEventListener('focus', () => { const r = p.getBoundingClientRect(); showTip(it, r.right, r.top); });
+    p.addEventListener('blur', hideTip);
   });
+  applyView();
 }
 
 const thumb = (it, big) => `<span class="thumb c${catIdx(it.cat)}${big ? ' lg' : ''}" aria-hidden="true">${it.cat.slice(0, 2)}<b class="g-${it.grade}">${it.grade}</b></span>`;
