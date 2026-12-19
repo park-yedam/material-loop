@@ -238,3 +238,53 @@ fieldset label.check input { margin-top: 4px; }
   .grade-pick { grid-template-columns: 1fr; }
   .tabs button { font-size: 13px; padding: 8px 12px; }
 }
+
+/* ===== 주문·배차 관제판 ===== */
+.ord-body { display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: start; }
+.tl { list-style: none; display: flex; margin: 14px 0 8px; }
+.tl li { flex: 1; text-align: center; position: relative; font-size: 11px; color: var(--muted); }
+.tl i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #d5d9dd; margin: 0 auto 4px; position: relative; z-index: 1; }
+.tl li::before { content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: #d5d9dd; }
+.tl li:first-child::before { display: none; }
+.tl li.done i { background: var(--green); }
+.tl li.done::before, .tl li.cur::before { background: var(--green); }
+.tl li.cur i { background: var(--yellow); box-shadow: 0 0 0 4px var(--yellow-soft); }
+.tl li.cur span { color: var(--ink); font-weight: 800; }
+.truck { margin-top: 8px; }
+.bar { height: 8px; background: #e4e7ea; border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--yellow); }
+.truck p { font-size: 13px; margin-top: 4px; font-weight: 700; }
+.warn-t { color: #a56a00; font-weight: 700; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.acts .btn.ghost-dark { margin-left: 0; }
+.settle { margin-top: 10px; background: #eaf6ef; border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.settle.ret { background: #fde8e8; }
+.settle table { width: 100%; margin-top: 6px; border-collapse: collapse; }
+.settle td { padding: 4px 0; }
+.settle td:last-child { text-align: right; }
+.settle .sum td { font-weight: 800; border-top: 1px solid #bcd9c8; }
+.pool .pick-list { margin-top: 10px; display: grid; gap: 2px; }
+.pool .check { margin-top: 6px; font-size: 13px; display: flex; gap: 8px; align-items: flex-start; }
+.pool .check small { color: var(--muted); display: block; }
+.route { font-weight: 700; font-size: 14px; margin-top: 12px; }
+.pool-t th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 400; padding-bottom: 4px; }
+.pool-t td:not(:first-child), .pool-t th:not(:first-child) { text-align: right; }
+.pool-t td:first-child { font-size: 12px; }
+.save { margin-top: 10px; font-weight: 800; color: var(--green); }
+.lose { margin-top: 10px; font-weight: 800; color: var(--red); }
+.dlg { border: 0; border-radius: 12px; padding: 22px; width: min(520px, 92vw); margin: auto; }
+.dlg::backdrop { background: rgba(0,0,0,.5); }
+.dlg h3 { margin-bottom: 6px; }
+.dlg input[type=text], .dlg input[type=number] { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.dlg .rate { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.dlg .errors { margin-top: 12px; }
+.dlg-btns { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+.dlg-btns .btn.ghost-dark { margin-left: 0; }
+.dlg .shots { margin-top: 10px; }
+.dlg .shot span { font-size: 12px; }
+.res-pick label { flex-direction: row; }
+.res-pick span { font-size: 12px; }
+@media (max-width: 900px) {
+  .ord-body { grid-template-columns: 1fr; }
+  .tl li { font-size: 10px; }
+}
