@@ -449,6 +449,8 @@ fieldset label.check input { margin-top: 4px; }
 .basis ul { margin: 8px 0 0 18px; font-size: 13px; color: var(--ink-2); display: grid; gap: 4px; }
 @media (max-width: 900px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi { min-width: 0; }
+  .kpi b { font-size: 21px; }
   .rp-grid { grid-template-columns: 1fr; }
   .rp-btns { margin-left: 0; }
 }
