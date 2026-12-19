@@ -212,6 +212,5 @@ function calcPool() {
 }
 $('#psite').addEventListener('change', calcPool);
 
-$('.menu-btn').addEventListener('click', () => $('.nav').classList.toggle('open'));
 render();
 drawPool();

@@ -131,7 +131,5 @@ document.querySelectorAll('#grades input').forEach(c => c.addEventListener('chan
   render();
 }));
 
-// 상단 메뉴 (모바일)
-$('.menu-btn').addEventListener('click', () => $('.nav').classList.toggle('open'));
 
 render();

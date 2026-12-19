@@ -138,5 +138,4 @@ function downloadCsv() {
 $('#rate').addEventListener('input', render);
 $('#btnPrint').addEventListener('click', () => window.print());
 $('#btnCsv').addEventListener('click', downloadCsv);
-$('.menu-btn').addEventListener('click', () => $('.nav').classList.toggle('open'));
 render();

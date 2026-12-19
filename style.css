@@ -1,21 +1,24 @@
-/* 자재순환(가칭) 공통 스타일 — 안전 노랑 + 차콜, 현장 도면 톤 */
+/* 자재순환(가칭) 공통 스타일 — 차분한 에디토리얼 톤: 따뜻한 오프화이트 + 잉크 + 얇은 선, 안전 노랑은 강조색 */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap");
 :root {
   --yellow: #ffc20e;
   --yellow-soft: #fff4cc;
-  --ink: #1d2126;
-  --ink-2: #3b434c;
-  --muted: #6b7580;
-  --line: #dde1e5;
-  --bg: #f6f7f8;
-  --white: #fff;
+  --ink: #141413;
+  --ink-2: #3f3d3a;
+  --muted: #5e5b56;
+  --line: rgba(20, 20, 19, .12);
+  --bg: #f5f3ee;
+  --white: #fbfaf6;
   --green: #1f8a4c;
   --red: #d64545;
   --radius: 10px;
+  --serif: "Newsreader", "Noto Serif KR", "Batang", serif;
+  --sans: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+  font-family: var(--sans);
   color: var(--ink);
   background: var(--bg);
   line-height: 1.6;
@@ -25,17 +28,61 @@ a { color: inherit; text-decoration: none; }
 img, svg { max-width: 100%; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-/* 상단 메뉴 */
-.header { position: sticky; top: 0; z-index: 10; background: var(--ink); color: var(--white); }
-.header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+/* 제목은 세리프, 영문 강조(&, 키워드)는 이탤릭 */
+h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+.it { font-family: var(--serif); font-style: italic; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* 상단 바 (스크롤해도 고정) */
+.bar { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .logo { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-.logo i { width: 22px; height: 22px; background: var(--yellow); border-radius: 4px; display: inline-block;
+.logo i { width: 20px; height: 20px; border-radius: 3px; display: inline-block;
   background-image: repeating-linear-gradient(45deg, var(--yellow) 0 5px, var(--ink) 5px 8px); }
-.nav { display: flex; gap: 24px; font-size: 15px; }
-.nav a { color: #cfd5db; }
-.nav a:hover { color: var(--yellow); }
-.menu-btn { display: none; background: none; border: 1px solid #555; color: var(--white);
-  padding: 6px 12px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.bar-actions { display: flex; align-items: center; gap: 22px; font-size: 14px; }
+.bar-link { border-bottom: 1px solid transparent; }
+.bar-link:hover { border-color: var(--ink); }
+.menu-btn { font: inherit; font-size: 14px; background: var(--ink); color: var(--bg); border: 0;
+  padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+.menu-btn:hover { background: #2c2b29; }
+
+/* 마키 띠: 문구가 끊김 없이 왼쪽으로 흐름 */
+.marquee { overflow: hidden; border-bottom: 1px solid var(--line); white-space: nowrap; padding: 10px 0; }
+.marquee .track { display: inline-flex; animation: scroll 38s linear infinite; }
+.marquee span { font-family: var(--serif); font-size: 20px; padding-right: 56px; }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* 슬라이드 메뉴 */
+/* visibility는 닫힐 때만 지연시키고, 열릴 때는 즉시 보이게 해서 바로 포커스가 가도록 함 */
+.drawer-bg { position: fixed; inset: 0; background: rgba(20,20,19,.45); opacity: 0; visibility: hidden;
+  transition: opacity .3s, visibility 0s linear .3s; z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--bg); z-index: 50;
+  transform: translateX(100%); visibility: hidden; transition: transform .35s ease, visibility 0s linear .35s;
+  display: flex; flex-direction: column; padding: 20px 28px 28px; overflow-y: auto; }
+body.menu-open .drawer-bg { opacity: 1; visibility: visible; transition-delay: 0s; }
+body.menu-open .drawer { transform: none; visibility: visible; transition-delay: 0s; }
+body.menu-open { overflow: hidden; }
+.drawer-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); }
+.drawer-close { font: inherit; font-size: 14px; background: none; border: 1px solid var(--ink); color: var(--ink);
+  padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+.drawer-close:hover { background: var(--ink); color: var(--bg); }
+.drawer ol { list-style: none; margin-top: 28px; }
+.drawer li a { display: grid; grid-template-columns: 36px 1fr; gap: 4px 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+.drawer li:last-child a { border-bottom: 1px solid var(--line); }
+.drawer li a b { font-family: var(--serif); font-weight: 500; font-size: 28px; line-height: 1.2; grid-column: 2; }
+.drawer li a small { grid-column: 2; color: var(--muted); font-size: 13px; }
+.drawer li a em { grid-row: 1; font-style: normal; font-size: 12px; color: var(--muted); padding-top: 10px; }
+.drawer li a:hover b { text-decoration: underline; text-underline-offset: 6px; }
+.drawer li a[aria-current] b { font-style: italic; }
+.drawer li a[aria-current] em::after { content: " ●"; color: var(--yellow); }
+.drawer-foot { margin-top: auto; padding-top: 28px; font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee .track { animation: none; }
+  .marquee { overflow-x: auto; }
+  .drawer, .drawer-bg { transition: none; }
+  html { scroll-behavior: auto; }
+}
 
 /* 버튼 */
 .btn { display: inline-block; padding: 13px 22px; border-radius: 8px; font-weight: 700; font-size: 15px;
@@ -92,11 +139,8 @@ h2 { font-size: 30px; margin: 6px 0 10px; }
 
 /* 모바일 */
 @media (max-width: 800px) {
-  .nav { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--ink);
-    flex-direction: column; gap: 0; padding: 8px 20px 16px; border-top: 1px solid #333; }
-  .nav.open { display: flex; }
-  .nav a { padding: 12px 0; }
-  .menu-btn { display: block; }
+  .marquee span { font-size: 17px; }
+  .drawer li a b { font-size: 24px; }
   .hero { padding: 48px 0 56px; }
   .hero h1 { font-size: 30px; }
   .hero p { font-size: 16px; }
@@ -109,7 +153,6 @@ h2 { font-size: 30px; margin: 6px 0 10px; }
 }
 
 /* ===== 자재 찾기(피드) 화면 ===== */
-.nav a.active { color: var(--yellow); }
 .feed-page { padding-top: 32px; padding-bottom: 56px; }
 .feed-head h1 { font-size: 28px; margin: 4px 0 6px; }
 .filters { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end;
@@ -325,7 +368,7 @@ fieldset label.check input { margin-top: 4px; }
   .rp-btns { margin-left: 0; }
 }
 @media print {
-  .header, .footer, .no-print, .feed-head .sec-desc, .sec-label { display: none !important; }
+  .bar, .marquee, .drawer, .drawer-bg, .footer, .no-print, .feed-head .sec-desc, .sec-label { display: none !important; }
   body { background: #fff; }
   .print-head { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 14px; padding-bottom: 8px; border-bottom: 2px solid #000; }
   .kpis { grid-template-columns: repeat(5, 1fr); }

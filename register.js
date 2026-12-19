@@ -173,7 +173,6 @@ document.querySelectorAll('input[name=grade]').forEach(r => r.addEventListener('
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 $('#form').addEventListener('submit', submit);
 $('#again').addEventListener('click', reset);
-$('.menu-btn').addEventListener('click', () => $('.nav').classList.toggle('open'));
 
 fillSpecs();
 setMode('now');
