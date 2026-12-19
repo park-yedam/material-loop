@@ -179,8 +179,8 @@ function drawMap(list) {
   // 자재 핀: 검정 별표, 올리거나 선택하면 강조색 면이 뜸
   list.forEach(it => {
     s += `<g class="pin g-${it.grade}${it.id === sel ? ' sel' : ''}" data-id="${it.id}" data-at="${px(it.lng).toFixed(1)},${py(it.lat).toFixed(1)}" tabindex="0" role="button" aria-label="${it.name}, ${it.grade}등급, ${it.zone}">
-      <polygon class="m-blob" points="${blob(0, 2, 19, it.id)}"/><circle class="m-hit" cx="0" cy="0" r="17"/>
-      <text class="m-star" x="0" y="11">*</text><text class="m-g" x="11" y="-3">${it.grade}</text></g>`;
+      <polygon class="m-blob" points="${blob(0, 1, 12, it.id)}"/><circle class="m-hit" cx="0" cy="0" r="11"/>
+      <text class="m-star sm" x="0" y="7">*</text><text class="m-g" x="7" y="-2">${it.grade}</text></g>`;
   });
   s += `<g class="m-me" data-at="${mx.toFixed(1)},${my.toFixed(1)}"><polygon points="${blob(0, 0, 30, 1)}"/><text class="m-star lg" x="0" y="20">*</text>
     <text x="0" y="50" class="m-mename">내 현장</text></g>`;

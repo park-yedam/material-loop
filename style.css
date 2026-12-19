@@ -369,7 +369,8 @@ body.pd-open { overflow: hidden; }
 .m-mename { fill: var(--ink); font-size: 14px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
 .m-star { font-family: var(--sans); font-size: 34px; font-weight: 800; text-anchor: middle; fill: var(--ink); pointer-events: none; }
 .m-star.lg { font-size: 64px; }
-.m-g { font-size: 10px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+.m-star.sm { font-size: 22px; }
+.m-g { font-size: 8px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
 .pin { cursor: pointer; outline: none; }
 .m-hit { fill: transparent; }
 .m-blob { fill: var(--map); opacity: 0; transition: opacity .15s; }
