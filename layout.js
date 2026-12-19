@@ -17,8 +17,9 @@
     <a class="skip" href="#main">본문 바로가기</a>
     <div class="bar"><div class="wrap">
       <a class="logo" href="index.html"><i></i>자재순환</a>
+      <nav class="bar-nav" aria-label="주요 메뉴">${PAGES.map(p => `<a href="${p[0]}"${p[0] === file ? ' aria-current="page"' : ''}>${p[1]}</a>`).join('')}</nav>
       <div class="bar-actions">
-        <a class="bar-link" href="index.html#contact">문의</a>
+        <a class="btn sm bar-cta" href="index.html#contact">문의하기</a>
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer">메뉴</button>
       </div>
     </div></div>

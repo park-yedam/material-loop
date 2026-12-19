@@ -56,7 +56,7 @@ function actionHtml(o) {
 }
 
 function bodyExtra(o) {
-  if (o.status === 3) return `<div class="truck"><div class="bar"><i style="width:${o.progress}%"></i></div><p>${o.eta}</p></div>`;
+  if (o.status === 3) return `<div class="truck"><div class="prog"><i style="width:${o.progress}%"></i></div><p>${o.eta}</p></div>`;
   if (o.status === 4) return `<p class="hint warn-t">하차 후 24시간 미응답 시 자동 구매확정됩니다 (남은 시간 ${o.hoursLeft}시간).</p>`;
   if (o.status === 6) return `<div class="settle ret"><b>반품 접수</b><p>${o.result.note}</p><p>환불 예정 ${won(o.result.refund)}</p></div>`;
   if (o.status === 5 && o.result) {

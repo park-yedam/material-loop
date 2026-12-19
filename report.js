@@ -86,7 +86,7 @@ function render() {
   ].map(k => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
 
   const mv = (f) => MONTHS.map(mo => rows.filter(r => r.x.date.startsWith(mo)).reduce((s, r) => s + f(r), 0));
-  barChart($('#chartSave'), MONTHS, [{ vals: mv(r => r.m.buy), color: 'var(--yellow)' }, { vals: mv(r => r.m.disp), color: 'var(--ink)' }],
+  barChart($('#chartSave'), MONTHS, [{ vals: mv(r => r.m.buy), color: 'var(--accent)' }, { vals: mv(r => r.m.disp), color: 'var(--ink)' }],
     v => Math.round(v / 10000).toLocaleString());
   barChart($('#chartCo2'), MONTHS, [{ vals: mv(r => r.m.co2), color: 'var(--green)' }], v => (+v.toFixed(1)).toString());
 
