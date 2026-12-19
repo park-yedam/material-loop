@@ -55,7 +55,7 @@ function drawMap(list) {
   PLACES.forEach(p => s += `<text x="${px(p.lng)}" y="${py(p.lat)}" class="m-place">${p.n}</text>`);
   [15, 30].forEach(r => s += `<circle cx="${px(me.lng)}" cy="${py(me.lat)}" r="${r * MAP.pxPerKm}" class="m-ring${r === state.radius ? ' on' : ''}"/>`);
   list.forEach(it => {
-    s += `<g class="pin g-${it.grade}" data-id="${it.id}" tabindex="0">
+    s += `<g class="pin g-${it.grade}" data-id="${it.id}" tabindex="0" role="button" aria-label="${it.name}, ${it.grade}등급, ${it.zone}">
       <circle cx="${px(it.lng)}" cy="${py(it.lat)}" r="13"/><text x="${px(it.lng)}" y="${py(it.lat) + 4}">${it.grade}</text></g>`;
   });
   s += `<g><rect x="${px(me.lng) - 9}" y="${py(me.lat) - 9}" width="18" height="18" class="m-me"/>
@@ -63,6 +63,7 @@ function drawMap(list) {
   $('#map').innerHTML = s;
   document.querySelectorAll('.pin').forEach(p => {
     p.addEventListener('click', () => focusItem(p.dataset.id, true));
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusItem(p.dataset.id); } });
   });
 }
 
@@ -107,7 +108,7 @@ function markPin(id, on) {
 function focusItem(id) {
   const el = document.getElementById('item-' + id);
   if (!el) return;
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   el.classList.add('flash');
   setTimeout(() => el.classList.remove('flash'), 1500);
 }

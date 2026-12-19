@@ -44,6 +44,7 @@ function metric(x, rate) {
 
 // 간단한 막대 차트 (SVG). series: [{vals:[], color}] 를 쌓아서 그림
 function barChart(el, labels, series, fmt) {
+  const title = el.dataset.label || '차트';
   const W = 520, H = 230, L = 40, B = 28, T = 12, n = labels.length;
   const totals = labels.map((_, i) => series.reduce((s, x) => s + x.vals[i], 0));
   const max = Math.max(...totals, 1);
@@ -66,7 +67,7 @@ function barChart(el, labels, series, fmt) {
     s += `<text x="${cx}" y="${H - 8}" class="c-ax" text-anchor="middle">${+lb.slice(5)}월</text>`;
     if (totals[i]) s += `<text x="${cx}" y="${y - 5}" class="c-val" text-anchor="middle">${fmt(totals[i])}</text>`;
   });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}. 월별 합계: ${labels.map((lb, i) => `${+lb.slice(5)}월 ${fmt(totals[i])}`).join(', ')}">${s}</svg>`;
 }
 
 function render() {

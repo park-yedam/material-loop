@@ -133,7 +133,7 @@ function submit(e) {
   if (errs.length) {
     box.innerHTML = errs.map(t => `<li>${t}</li>`).join('');
     box.hidden = false;
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     return;
   }
   showDone();
@@ -154,7 +154,7 @@ function showDone() {
     <h3>${s.n}</h3><p class="spec">${line}</p>`;
   $('#form').hidden = true; $('#sumBox').hidden = true; $('#tabs').hidden = true; $('#mode-desc').hidden = true;
   $('#done').hidden = false;
-  $('#done').scrollIntoView({ behavior: 'smooth' });
+  $('#done').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function reset() {

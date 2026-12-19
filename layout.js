@@ -14,6 +14,7 @@
 
   const root = document.getElementById('site-header');
   root.innerHTML = `
+    <a class="skip" href="#main">본문 바로가기</a>
     <div class="bar"><div class="wrap">
       <a class="logo" href="index.html"><i></i>자재순환</a>
       <div class="bar-actions">
@@ -21,7 +22,10 @@
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer">메뉴</button>
       </div>
     </div></div>
-    <div class="marquee" aria-hidden="true"><div class="track">${group}${group}</div></div>
+    <div class="marquee-wrap">
+      <div class="marquee" aria-hidden="true"><div class="track">${group}${group}</div></div>
+      <button class="marquee-pause" type="button" aria-pressed="false" aria-label="상단 띠 움직임 멈추기">❚❚</button>
+    </div>
     <div class="drawer-bg"></div>
     <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="메뉴" inert>
       <div class="drawer-top"><span>메뉴</span><button class="drawer-close" type="button">닫기</button></div>
@@ -30,6 +34,21 @@
       </ol></nav>
       <p class="drawer-foot">화면 시연용 초안 · 표시되는 데이터는 모두 예시입니다.</p>
     </aside>`;
+
+  // 본문 바로가기 대상 지정
+  document.addEventListener('DOMContentLoaded', () => {
+    const m = document.querySelector('main');
+    if (m) { m.id = 'main'; m.tabIndex = -1; }
+  });
+
+  // 마키 멈춤/재생
+  const pause = root.querySelector('.marquee-pause'), wrap = root.querySelector('.marquee-wrap');
+  pause.addEventListener('click', () => {
+    const on = wrap.classList.toggle('paused');
+    pause.setAttribute('aria-pressed', on);
+    pause.setAttribute('aria-label', on ? '상단 띠 움직임 다시 재생' : '상단 띠 움직임 멈추기');
+    pause.textContent = on ? '▶' : '❚❚';
+  });
 
   const btn = root.querySelector('.menu-btn'), drawer = root.querySelector('.drawer');
   const closeBtn = root.querySelector('.drawer-close');

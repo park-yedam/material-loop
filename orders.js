@@ -41,7 +41,8 @@ function settle(o, type, deduct = 0, note = '') {
 function timeline(o) {
   const cur = o.status === 6 ? 4 : o.status;
   return `<ol class="tl">${STEPS.map((s, i) =>
-    `<li class="${i < cur || (o.status >= 5 && i <= 5) ? 'done' : i === cur ? 'cur' : ''}"><i></i><span>${s}</span></li>`).join('')}</ol>`;
+    (() => { const done = i < cur || (o.status >= 5 && i <= 5), now = !done && i === cur;
+      return `<li class="${done ? 'done' : now ? 'cur' : ''}"${now ? ' aria-current="step"' : ''}><i></i><span>${s}<span class="sr">${done ? ' 완료' : now ? ' 진행 중' : ' 대기'}</span></span></li>`; })()).join('')}</ol>`;
 }
 
 function actionHtml(o) {
@@ -101,7 +102,7 @@ function bindShots() {
   }));
 }
 function openDialog(html, onOk) {
-  dlg.innerHTML = html + '<ul class="errors" id="derr" hidden></ul><div class="dlg-btns"><button class="btn ghost-dark" type="button" id="dcancel">취소</button><button class="btn" type="button" id="dok">확인</button></div>';
+  dlg.innerHTML = html + '<ul class="errors" id="derr" role="alert" hidden></ul><div class="dlg-btns"><button class="btn ghost-dark" type="button" id="dcancel">취소</button><button class="btn" type="button" id="dok">확인</button></div>';
   bindShots();
   $('#dcancel').onclick = () => dlg.close();
   $('#dok').onclick = () => {
