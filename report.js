@@ -80,7 +80,7 @@ function render() {
     ['총 절감액', won(disp + buy), '폐기비 + 구매 절감'],
     ['폐기 처리비 절감', won(disp), `${ton.toFixed(1)}톤 폐기 회피`],
     ['신품 구매 절감', won(buy), '신품 환산가 대비'],
-    ['탄소 감축(추정)', co2.toFixed(1) + ' tCO₂e', `거래 ${list.length}건`],
+    ['탄소 감축(추정)', co2.toFixed(1) + '<em>tCO₂e</em>', `거래 ${list.length}건`],
     ['에스크로 보관 중', won(held), '검수 후 정산 예정'],
   ].map(k => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
 
